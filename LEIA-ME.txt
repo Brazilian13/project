@@ -1,0 +1,7 @@
+COMO RODAR
+1. Instale o Node.js 24 ou mais novo (nodejs.org).
+2. Abra o terminal nesta pasta.
+3. npm install
+4. npm start
+5. Anote a senha do admin que aparece no terminal (so aparece uma vez).
+6. Abra http://localhost:3000
