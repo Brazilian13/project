@@ -1,43 +1,55 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap');
-:root{--fundo:#0f0f12;--card:#18181d;--linha:#2a2a32;--azul:#1d64f2;--claro:#6ea1ff;--texto:#f2f3f5;--fraco:#8b8d98;color-scheme:dark}
+:root{
+  --fundo:#0f0f12;
+  --card:#18181d;
+  --linha:#2a2a32;
+  --azul:#1d64f2;
+  --claro:#6ea1ff;
+  --texto:#f2f3f5;
+  --fraco:#8b8d98;
+  --largura-card:250px;
+  --altura-capa:110px;
+  --proporcao-foto:16/9;
+  --largura-site:1190px;
+  color-scheme:dark
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 h1{font-size:30px;letter-spacing:-.02em}
 
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px max(20px,calc((100% - 1150px)/2));background:var(--fundo);border-bottom:1px solid var(--linha)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px max(20px,calc((100% - (var(--largura-site) - 40px))/2));background:var(--fundo);border-bottom:1px solid var(--linha)}
 header>a{padding:7px 13px;border-radius:8px;color:var(--fraco);font-weight:500}
 header>a:hover{background:var(--card);color:var(--texto)}
 header>a:has(button){padding:0}
 header>.marca{margin-right:auto;padding:0;background:none;color:var(--texto);font-size:19px;font-weight:800;display:flex;align-items:center;gap:10px}
 .marca::before{content:"";width:28px;height:30px;background:var(--azul);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 
-main,footer{max-width:1190px;margin:auto;padding:24px 20px}
+main,footer{max-width:var(--largura-site);margin:auto;padding:24px 20px}
 main{min-height:75vh}
 footer{border-top:1px solid var(--linha);font-size:13px}
 
-.capa{margin:-24px calc(50% - 50vw) 0;padding:110px calc(50vw - 50%) 56px;background:radial-gradient(ellipse at 80% 30%,#1d64f2aa,transparent 55%),radial-gradient(ellipse at 60% 0,#22c1ff44,transparent 45%),var(--fundo)}
+.capa{margin:-24px calc(50% - 50vw) 0;padding:var(--altura-capa) calc(50vw - 50%) calc(var(--altura-capa) * 0.55);background:radial-gradient(ellipse at 80% 30%,color-mix(in srgb,var(--azul) 65%,transparent),transparent 55%),radial-gradient(ellipse at 60% 0,#22c1ff44,transparent 45%),var(--fundo);background-size:cover;background-position:center}
 .capa h1{font-size:clamp(34px,5vw,54px);font-weight:800;margin:0}
 .capa p{font-size:17px;margin:8px 0 0;color:#c9cbd3}
-body{overflow-x:hidden}
 
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--linha);border-radius:8px;padding:9px 14px}
 button{cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
-button:hover{border-color:var(--azul);background:#1d64f226}
+button:hover{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 15%,transparent)}
 .forte{background:var(--azul);border-color:var(--azul);font-weight:600}
-.forte:hover{background:#3b7bff}
+.forte:hover{filter:brightness(1.15)}
 :focus-visible{outline:2px solid var(--claro);outline-offset:2px}
 
 .barra{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
 .barra button{border-radius:99px;padding:6px 14px;background:none;font-size:14px}
-.barra .ativo{background:#1d64f233;border-color:var(--azul)}
+.barra .ativo{background:color-mix(in srgb,var(--azul) 22%,transparent);border-color:var(--azul)}
 .barra input{flex-basis:100%;max-width:420px;margin-top:6px}
 
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--largura-card),1fr));gap:18px}
 .card{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--linha);border-radius:12px}
-.card:hover{border-color:#1d64f299}
-.card img,.semfoto{width:100%;aspect-ratio:16/9;object-fit:cover}
-.semfoto{background:linear-gradient(135deg,#17233f,#1d64f255)}
+.card:hover{border-color:var(--azul)}
+.card img,.semfoto{width:100%;aspect-ratio:var(--proporcao-foto);object-fit:cover}
+.semfoto{background:linear-gradient(135deg,#17233f,color-mix(in srgb,var(--azul) 35%,transparent))}
 .card div:last-child{flex:1;display:flex;flex-direction:column;gap:4px;padding:14px}
 .card b{font-size:16px}
 .card button{margin-top:auto;width:100%;font-size:14px}
@@ -45,18 +57,14 @@ button:hover{border-color:var(--azul);background:#1d64f226}
 .fraco{color:var(--fraco);font-size:13px}
 
 .caixa{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:16px 18px;margin-bottom:12px}
-form{display:grid;gap:12px;max-width:460px;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:22px}
-form input,form textarea{background:var(--fundo)}
+form{display:grid;gap:12px;max-width:520px;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:22px}
+form input,form select,form textarea{background:var(--fundo)}
 .linha{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-#aviso{position:fixed;right:20px;bottom:20px;display:none;background:var(--azul);padding:12px 18px;border-radius:8px;font-weight:500}
+#aviso{position:fixed;right:20px;bottom:20px;display:none;background:var(--azul);padding:12px 18px;border-radius:8px;font-weight:500;z-index:20}
 
-/* texto selecionado */
 ::selection{background:var(--azul);color:#fff}
-
-/* título de cada categoria */
 #grade h2{font-size:20px;margin:36px 0 14px}
 
-/* página do item: foto à esquerda, detalhes à direita */
 .produto{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px;align-items:start}
 .produto img,.produto .semfoto{width:100%;border-radius:12px;border:1px solid var(--linha)}
 .produto .preco{font-size:28px}
@@ -65,14 +73,12 @@ form input,form textarea{background:var(--fundo)}
 .comprar input{width:80px}
 @media(max-width:760px){.produto{grid-template-columns:1fr}}
 
-/* tela de carregamento */
 #carregando{position:fixed;inset:0;z-index:99;background:var(--fundo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
 .icone{width:60px;height:66px;background:var(--azul);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .trilho{width:200px;height:6px;border-radius:9px;background:var(--linha);overflow:hidden}
 .barrinha{height:100%;background:var(--azul);animation:encher 1.2s forwards}
 @keyframes encher{from{width:0}to{width:100%}}
 
-/* tela de login */
 .fora header,.fora footer{display:none}
 .fora{min-height:100vh;background:linear-gradient(#0f0f12e0,#0f0f12e0),url(fundo.jpg) center/cover fixed,var(--fundo)}
 .fora main{min-height:100vh;display:grid;place-items:center}
@@ -90,7 +96,6 @@ form input,form textarea{background:var(--fundo)}
 .login form>span:last-of-type,.login form>a{text-align:center}
 .login span a{color:var(--claro);font-weight:600}
 
-/* carrinho e finalizar compra */
 .duas{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
 @media(max-width:800px){.duas{grid-template-columns:1fr}}
 .resumo{display:grid;gap:12px}
@@ -105,7 +110,6 @@ form input,form textarea{background:var(--fundo)}
 .status{padding:3px 12px;border-radius:99px;font-size:13px;background:#ffffff14}
 .status.pendente{color:#facc15}.status.pago,.status.entregue{color:#4ade80}.status.cancelado{color:#f87171}
 
-/* pagamento aprovado */
 .recibo{max-width:900px;margin:auto}
 .feito{display:flex;align-items:center;gap:40px;margin:22px 0;color:#4ade80;font-size:28px}
 .feito::before,.feito::after{content:"";flex:1;height:3px;border-radius:9px;background:#22a35a}
@@ -115,7 +119,6 @@ form input,form textarea{background:var(--fundo)}
 .chave button{border-width:0 1px;border-radius:0;align-self:stretch;background:none}
 .chave b{padding:14px 22px;color:var(--claro);letter-spacing:.04em;word-break:break-all}
 
-/* aba do perfil */
 .bolinha{background:var(--azul);color:#fff;border-radius:99px;padding:0 7px;font-size:12px}
 .perfil{position:relative}
 .perfil summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:8px;font-weight:500}
@@ -126,6 +129,5 @@ form input,form textarea{background:var(--fundo)}
 .perfil nav a,.perfil nav button{padding:9px 12px;border:0;border-radius:6px;background:none;text-align:left;color:var(--fraco)}
 .perfil nav a:hover,.perfil nav button:hover{background:#ffffff0d;color:var(--texto)}
 
-/* pagamento via pix */
 .pix{max-width:520px;margin:auto}
 .pix img{display:block;margin:18px auto;width:240px;border-radius:12px}
