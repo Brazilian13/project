@@ -11,13 +11,11 @@ CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY, nome TEXT, categoria TE
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, itens TEXT, total INTEGER, status TEXT DEFAULT 'pendente', data TEXT);
 CREATE TABLE IF NOT EXISTS config(chave TEXT PRIMARY KEY, valor TEXT);
 `);
-// colunas novas (dá erro se já existirem, e tudo bem)
 for (const c of ['key', 'usado_por', 'nick']) { try { db.exec(`ALTER TABLE orders ADD COLUMN ${c} TEXT`); } catch {} }
 const all = (sql, ...p) => db.prepare(sql).all(...p);
 const get = (sql, ...p) => db.prepare(sql).get(...p);
 const run = (sql, ...p) => db.prepare(sql).run(...p);
 
-// senhas nunca são salvas em texto puro
 const hash = (s, salt = crypto.randomBytes(16).toString('hex')) =>
   salt + ':' + crypto.scryptSync(s, salt, 32).toString('hex');
 const confere = (s, h) => crypto.timingSafeEqual(Buffer.from(hash(s, h.split(':')[0])), Buffer.from(h));
@@ -28,7 +26,6 @@ if (!get('SELECT 1 FROM users WHERE admin=1')) {
   console.log(`\n  ADMIN CRIADO -> usuario: admin  senha: ${senha}  (anote!)\n`);
 }
 
-// senha que só o servidor do jogo conhece
 run('INSERT OR IGNORE INTO config VALUES(?,?)', 'segredo', crypto.randomBytes(24).toString('hex'));
 console.log('Segredo do jogo (não mostre a ninguém):', get("SELECT valor FROM config WHERE chave='segredo'").valor);
 
@@ -77,7 +74,6 @@ app.get('/api/inicio', (req, res) => {
   res.json({ user: req.user || null, config: publica, itens: req.user ? all(`SELECT * FROM items ${req.user.admin ? '' : 'WHERE ativo=1'} ORDER BY categoria, preco`) : [] });
 });
 
-// pergunta ao Roblox se o nick existe
 async function contaRoblox(nick) {
   const r = await fetch('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usernames: [String(nick)] }) });
   return (await r.json()).data?.[0];
@@ -91,7 +87,6 @@ app.get('/api/roblox/:nick', logado, async (req, res) => {
   } catch { erro(res, 'O Roblox não respondeu. Tente de novo.'); }
 });
 
-// o preço vem SEMPRE do banco, nunca do navegador
 app.post('/api/pedidos', logado, (req, res) => {
   const nick = String(req.body.nick || '').trim();
   if (!/^\w{3,20}$/.test(nick)) return erro(res, 'Verifique o nick que vai receber.');
@@ -107,14 +102,13 @@ app.post('/api/pedidos', logado, (req, res) => {
   const novo = run('INSERT INTO orders(uid,itens,total,data,nick) VALUES(?,?,?,?,?)', req.user.id, JSON.stringify(itens), total, new Date().toISOString(), nick);
   res.json({ id: Number(novo.lastInsertRowid) });
 });
-// monta o "copia e cola" no padrão do Banco Central: código + tamanho + valor
 function copiaECola(chave, centavos, pedido, loja) {
   const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
   const nome = loja.normalize('NFD').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 25) || 'LOJA';
   const txt = campo('00', '01') + campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', chave))
     + campo('52', '0000') + campo('53', '986') + campo('54', (centavos / 100).toFixed(2))
     + campo('58', 'BR') + campo('59', nome) + campo('60', 'BRASIL') + campo('62', campo('05', 'PEDIDO' + pedido)) + '6304';
-  let crc = 0xFFFF; // dígito verificador (CRC16)
+  let crc = 0xFFFF;
   for (const letra of txt) {
     crc ^= letra.charCodeAt(0) << 8;
     for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xFFFF;
@@ -138,7 +132,7 @@ app.get('/api/pedidos', logado, (req, res) => {
 app.post('/api/admin/item', admin, (req, res) => {
   const { id, nome, categoria, preco, imagem = '', descricao = '', ativo } = req.body;
   if (!nome || !categoria || !Number.isInteger(preco) || preco < 1) return erro(res, 'Preencha nome, categoria e preço.');
-  const v = [String(nome), String(categoria), preco, String(imagem), String(descricao), ativo ? 1 : 0];
+  const v = [String(nome).trim(), String(categoria).trim(), preco, String(imagem), String(descricao), ativo ? 1 : 0];
   if (id) run('UPDATE items SET nome=?,categoria=?,preco=?,imagem=?,descricao=?,ativo=? WHERE id=?', ...v, Number(id));
   else run('INSERT INTO items(nome,categoria,preco,imagem,descricao,ativo) VALUES(?,?,?,?,?,?)', ...v);
   res.json({ ok: true });
@@ -147,28 +141,26 @@ app.delete('/api/admin/item/:id', admin, (req, res) => { run('DELETE FROM items 
 app.post('/api/admin/pedido/:id', admin, (req, res) => {
   if (!['pendente', 'pago', 'entregue', 'cancelado'].includes(req.body.status)) return erro(res, 'Status inválido.');
   run('UPDATE orders SET status=? WHERE id=?', req.body.status, Number(req.params.id));
-  // pagou: cria a key (só uma vez por pedido)
   if (['pago', 'entregue'].includes(req.body.status))
     run('UPDATE orders SET key=? WHERE id=? AND key IS NULL', Array.from({ length: 12 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[crypto.randomInt(26)]).join(''), Number(req.params.id));
   res.json({ ok: true });
 });
 app.get('/api/admin/config', admin, (req, res) => res.json(config()));
 app.post('/api/admin/config', admin, (req, res) => {
-  for (const k of ['nome', 'slogan', 'pix', 'discord', 'termos'])
+  const chaves = ['nome', 'slogan', 'pix', 'discord', 'termos', 'cor_principal', 'cor_fundo', 'cor_card', 'largura_card', 'altura_capa', 'proporcao_foto', 'largura_site', 'banner_capa'];
+  for (const k of chaves)
     run('INSERT OR REPLACE INTO config VALUES(?,?)', k, String(req.body[k] || ''));
   res.json({ ok: true });
 });
 
-// o jogo vai chamar isto quando o jogador digitar a key
 app.post('/api/jogo/resgatar', (req, res) => {
   const { segredo, key, nick } = req.body;
   if (segredo !== config().segredo) return res.status(403).json({ erro: 'Segredo errado.' });
   const o = get("SELECT * FROM orders WHERE key=? AND status IN ('pago','entregue')", String(key || '').trim().toUpperCase());
   if (!o || !nick) return erro(res, 'Key inválida.');
-  if (o.nick && o.nick.toLowerCase() !== String(nick).toLowerCase()) return erro(res, 'Essa key é de outra conta.');
-  if (o.usado_por) return erro(res, 'Essa key já foi usada.');
-  run("UPDATE orders SET usado_por=?, status='entregue' WHERE id=?", String(nick), o.id);
-  res.json({ ok: true, itens: JSON.parse(o.itens) });
+if (o.nick && o.nick.toLowerCase() !== String(nick).toLowerCase()) return erro(res, 'Essa key é de outra conta.');
+if (o.usado_por) return erro(res, 'Essa key já foi usada.');
+run("UPDATE orders SET usado_por=?, status='entregue' WHERE id=?", String(nick), o.id);
+res.json({ ok: true, itens: JSON.parse(o.itens) });
 });
-
 app.listen(3000, () => console.log('VERSÃO 10 - Loja no ar: http://localhost:3000'));
